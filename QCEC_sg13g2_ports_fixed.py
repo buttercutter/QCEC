@@ -31,7 +31,7 @@ settings['fstop'] = 80.0e9
 settings['fstep'] = 1.0e9
 
 # ---- Mesh ----
-settings['refined_cellsize'] = 10.0
+settings['refined_cellsize'] = 5.0
 settings['refined_cellsize_override'] = []
 settings['cells_per_wavelength'] = 10.0
 settings['meshsize_max'] = 100.0
@@ -57,8 +57,8 @@ settings['no_preview'] = True
 
 # ===================== port definitions =======================
 simulation_ports = simulation_setup.all_simulation_ports()
-simulation_ports.add_port(simulation_setup.simulation_port(portnumber=1, voltage=1.0, port_Z0=50.0, source_layernum=201, from_layername='TopMetal1', to_layername='SUBGND', direction='Z'))
-simulation_ports.add_port(simulation_setup.simulation_port(portnumber=2, voltage=1.0, port_Z0=50.0, source_layernum=202, from_layername='TopMetal1', to_layername='SUBGND', direction='Z'))
+simulation_ports.add_port(simulation_setup.simulation_port(portnumber=1, voltage=1.0, port_Z0=50.0, source_layernum=201, from_layername='TopMetal2', to_layername='SUBGND', direction='Z'))
+simulation_ports.add_port(simulation_setup.simulation_port(portnumber=2, voltage=1.0, port_Z0=50.0, source_layernum=202, from_layername='TopMetal2', to_layername='SUBGND', direction='Z'))
 simulation_ports.add_port(simulation_setup.simulation_port(portnumber=3, voltage=1.0, port_Z0=50.0, source_layernum=203, from_layername='TopMetal2', to_layername='SUBGND', direction='Z'))
 simulation_ports.add_port(simulation_setup.simulation_port(portnumber=4, voltage=1.0, port_Z0=50.0, source_layernum=204, from_layername='TopMetal1', to_layername='SUBGND', direction='Z'))
 simulation_ports.add_port(simulation_setup.simulation_port(portnumber=5, voltage=1.0, port_Z0=50.0, source_layernum=205, from_layername='TopMetal1', to_layername='SUBGND', direction='Z'))

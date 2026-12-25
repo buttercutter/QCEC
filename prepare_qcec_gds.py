@@ -6,8 +6,8 @@ OUTPUT_GDS = "./QCEC_sg13g2_ports_fixed.gds"
 
 # (layer, x1, y1, x2, y2) in micrometers (snapped to 0.1 um grid)
 PORTS = [
-    (201, 131.3, 189.0, 137.2, 195.0),  # P1: L1 Drain Left   (TopMetal1, clear of TopVia2)
-    (202, 157.8, 207.0, 163.6, 213.0),  # P2: L1 Drain Right  (TopMetal1, clear of TopVia2)
+    (201, 126.0, 181.9, 131.0, 191.0),  # P1: L1 Drain Left  (full width of TopMetal2 arm)
+    (202, 164.0, 181.9, 169.0, 191.0),  # P2: L1 Drain Right (full width of TopMetal2 arm)
     (203, 143.0, 232.0, 152.0, 241.0),  # P3: L1 VDD Tap      (TopMetal2 top-center)
     (204, 116.0, 165.0, 125.0, 174.0),  # P4: L2 Gate Left    (TopMetal1 inner end)
     (205, 170.0, 165.0, 179.0, 174.0),  # P5: L2 Gate Right   (TopMetal1 inner end)
@@ -41,6 +41,9 @@ for (layer, datatype), polys in by_layer.items():
 # 3. Add all 8 port marker rectangles
 for layer, x1, y1, x2, y2 in PORTS:
     out_cell.add(gdstk.rectangle((x1, y1), (x2, y2), layer=layer, datatype=0))
+
+# Add SUBGND reference plane on layer 250 (covers the full QCEC footprint)
+out_cell.add(gdstk.rectangle((0.0, 0.0), (300.0, 270.0), layer=250, datatype=0))
 
 out_lib.write_gds(OUTPUT_GDS)
 print(f"Wrote {OUTPUT_GDS} ({len(out_cell.polygons)} polygons)")
