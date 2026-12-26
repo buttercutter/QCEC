@@ -1,0 +1,26 @@
+* AC verification of QCEC_tank.cir (Port 1 open-circuit Z11 -> L1, Q1)
+.include QCEC_tank.cir
+
+* Instantiate 3-port differential tank (tie reference pins to gnd for Z11 test)
+Xtank p1 0 p2 0 p3 0 s_equivalent
+
+* Drive Port 1 with 1A AC current; leave Ports 2 & 3 open (1G Ohm for DC convergence)
+I1 0 p1 DC 0 AC 1
+R2 p2 0 1G
+R3 p3 0 1G
+
+.ac lin 80 1G 80G
+
+.control
+run
+* Since I1 = 1A, V(p1) = Z11 directly
+let re_z11 = real(v(p1))
+let im_z11 = imag(v(p1))
+let L1_pH  = im_z11 / (2 * pi * frequency) * 1e12
+let Q1     = im_z11 / re_z11
+
+print frequency[49] re_z11[49] im_z11[49] L1_pH[49] Q1[49]
+wrdata qcec_ngspice_z11.txt re_z11 im_z11 L1_pH Q1
+.endc
+.end
+
