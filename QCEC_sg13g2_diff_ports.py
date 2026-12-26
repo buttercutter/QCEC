@@ -32,7 +32,7 @@ settings['fstep'] = 1.0e9
 
 # ---- Mesh ----
 settings['unit'] = 1e-06
-settings['refined_cellsize'] = 4.0
+settings['refined_cellsize'] = 2.0
 settings['refined_cellsize_override'] = []
 settings['cells_per_wavelength'] = 10.0
 settings['meshsize_max'] = 100.0

@@ -31,7 +31,7 @@
         "meshsize_max": 100.0,
         "order": 2,
         "preprocess_gds": true,
-        "refined_cellsize": 4.0,
+        "refined_cellsize": 2.0,
         "refined_cellsize_override": [],
         "solver_maxits": 400,
         "solver_tol": 1e-06,

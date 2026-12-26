@@ -17,15 +17,40 @@ cell = lib.top_level()[0]
 
 # 1. Snap metal/via polygons to 0.1 um grid and group by (layer, datatype)
 by_layer = {}
+SCALE = 0.50  # Shrinks L by ~2x, cuts substrate footprint by 4x, pushes SRF > 100 GHz
 for poly in cell.polygons:
-    pts = np.round(poly.points, 1)
+    pts = np.round(poly.points * SCALE, 1)
     key = (poly.layer, poly.datatype)
     by_layer.setdefault(key, []).append(
         gdstk.Polygon(pts, layer=poly.layer, datatype=poly.datatype)
     )
 
+
 out_lib = gdstk.Library(unit=1e-6, precision=1e-9)
 out_cell = out_lib.new_cell("QCEC")
+
+# Widen Traces & Offset L1
+# BLOAT_UM = 1.0      # +1.0 um per edge (+2.0 um total width)
+# L1_SHIFT_Y = 6.0    # Shift L1 (TopMetal2) outer loops up by 6 um to lower |k12|
+
+# # Keep-out box around the center crossover & vias (in scaled coordinates)
+# crossover_box = gdstk.rectangle((60.0, 82.0), (88.0, 102.0))
+
+# for (layer, datatype), polys in by_layer.items():
+#     merged = gdstk.boolean(polys, [], "or", layer=layer, datatype=datatype)
+#     if layer in (126, 134):
+#         # Widen only outside the center crossover so the crossover gap never shorts
+#         outer = gdstk.boolean(merged, [crossover_box], "not", layer=layer)
+#         inner = gdstk.boolean(merged, [crossover_box], "and", layer=layer)
+#         outer_wide = gdstk.offset(outer, BLOAT_UM, layer=layer, datatype=datatype)
+#         if layer == 134:
+#             for p in outer_wide:
+#                 p.translate(0.0, L1_SHIFT_Y)
+#         merged = gdstk.boolean(outer_wide + inner, [], "or", layer=layer, datatype=datatype)
+#     for poly in merged:
+#         for piece in poly.fracture(max_points=16, precision=1e-3):
+#             out_cell.add(piece)
+
 
 # 2. Boolean-merge per layer and fracture keyhole/complex polygons
 for (layer, datatype), polys in by_layer.items():
@@ -48,12 +73,13 @@ metal_polys = {
 }
 
 for layer, m_layer, x1, y1, x2, y2, ext in PORT_STRIPS:
-    strip = gdstk.rectangle((x1, y1), (x2, y2))
+    strip = gdstk.rectangle((x1 * SCALE, y1 * SCALE), (x2 * SCALE, y2 * SCALE))
     gaps = gdstk.boolean([strip], metal_polys[m_layer], "not", layer=layer, datatype=0)
-    gap = min(gaps, key=lambda p: abs(0.5 * (p.bounding_box()[0][0] + p.bounding_box()[1][0]) - 147.5))
+    gap = min(gaps, key=lambda p: abs(0.5 * (p.bounding_box()[0][0] + p.bounding_box()[1][0]) - 147.5 * SCALE))
     (gx1, gy1), (gx2, gy2) = gap.bounding_box()
-    print(f"Port {layer} (L{m_layer}): ({gx1 - ext:.2f}, {gy1:.2f}) -> ({gx2 + ext:.2f}, {gy2:.2f})")
-    out_cell.add(gdstk.rectangle((gx1 - ext, gy1), (gx2 + ext, gy2), layer=layer, datatype=0))
+    ext_s = ext * SCALE
+    print(f"Port {layer} (L{m_layer}): ({gx1 - ext_s:.2f}, {gy1:.2f}) -> ({gx2 + ext_s:.2f}, {gy2:.2f})")
+    out_cell.add(gdstk.rectangle((gx1 - ext_s, gy1), (gx2 + ext_s, gy2), layer=layer, datatype=0))
 
 out_lib.write_gds(OUTPUT_GDS)
 print(f"Wrote {OUTPUT_GDS} ({len(out_cell.polygons)} polygons)")
