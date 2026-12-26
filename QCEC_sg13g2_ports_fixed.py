@@ -31,7 +31,7 @@ settings['fstop'] = 80.0e9
 settings['fstep'] = 1.0e9
 
 # ---- Mesh ----
-settings['refined_cellsize'] = 5.0
+settings['refined_cellsize'] = 10
 settings['refined_cellsize_override'] = []
 settings['cells_per_wavelength'] = 10.0
 settings['meshsize_max'] = 100.0
