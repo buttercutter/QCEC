@@ -9,13 +9,17 @@ I1 0 p1 DC 0 AC 1
 R2 p2 0 1G
 R3 p3 0 1G
 
-.ac lin 80 1G 80G
+*.ac lin 80 1G 80G
+.ac dec 50 1 500G
 
 .control
 run
 * Since I1 = 1A, V(p1) = Z11 directly
 let re_z11 = real(v(p1))
 let im_z11 = imag(v(p1))
+
+print vecmin(re_z11)
+
 let L1_pH  = im_z11 / (2 * pi * frequency) * 1e12
 let Q1     = im_z11 / re_z11
 

@@ -1,0 +1,21 @@
+* Transient impulse/ringdown test for QCEC_tank.cir
+.include QCEC_tank.cir
+
+Xtank p1 0 p2 0 p3 0 s_equivalent
+
+* 10 mA, 20 ps Gaussian-like current pulse into Port 1; 50 Ohm loads on Ports 2 & 3
+I1 0 p1 PULSE(0 10m 10p 5p 5p 10p 10n)
+R1 p1 0 50
+R2 p2 0 50
+R3 p3 0 50
+
+.tran 0.5p 200p uic
+.control
+run
+* Check peak and final voltage (final should decay to ~0 V)
+meas tran v1_peak MAX v(p1)
+meas tran v1_end  FIND v(p1) AT=200p
+wrdata qcec_tran.txt v(p1) v(p2) v(p3)
+.endc
+.end
+
