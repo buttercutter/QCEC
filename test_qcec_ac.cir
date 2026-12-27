@@ -1,16 +1,24 @@
 * AC verification of QCEC_tank.cir (Port 1 open-circuit Z11 -> L1, Q1)
 .include QCEC_tank.cir
 
+.subckt QCEC_tank_deemb p1p p1n p2p p2n p3p p3n
+Lde1 p1p p1_int -2.81p
+Lde2 p2p p2_int -20.03p
+Lde3 p3p p3_int -8.12p
+Xraw p1_int p1n p2_int p2n p3_int p3n s_equivalent
+.ends QCEC_tank_deemb
+
+* Instantiate the de-embedded wrapper here
 * Instantiate 3-port differential tank (tie reference pins to gnd for Z11 test)
-Xtank p1 0 p2 0 p3 0 s_equivalent
+Xtank p1 0 p2 0 p3 0 QCEC_tank_deemb
 
 * Drive Port 1 with 1A AC current; leave Ports 2 & 3 open (1G Ohm for DC convergence)
 I1 0 p1 DC 0 AC 1
 R2 p2 0 1G
 R3 p3 0 1G
 
-*.ac lin 80 1G 80G
-.ac dec 50 1 500G
+.ac lin 80 1G 80G
+*.ac dec 50 1 500G
 
 .control
 run
